@@ -1,0 +1,51 @@
+<aside class="w3-sidebar w3-bar-block w3-collapse w3-card w3-animate-left" 
+       [class.w3-show]="isOpen"
+       style="width:200px;z-index:3;min-height:100vh;background-color:#f1f1f1;">
+  
+  <!-- Bouton pour fermer/ouvrir sur mobile -->
+  <button class="w3-bar-item w3-button w3-large w3-hide-large w3-right" 
+          (click)="toggleSidebar()" 
+          title="Fermer le menu">
+    ×
+  </button>
+
+  <!-- Logo/Titre -->
+  <div class="w3-container w3-dark-grey">
+    <h3 class="w3-padding-16">
+      <b>Educ</b>
+    </h3>
+  </div>
+
+  <!-- Liste des langages -->
+  <div class="w3-bar-block" *ngIf="!isLoading">
+    <a class="w3-bar-item w3-button w3-hover-black" 
+       [class.w3-black]="currentLangage === null"
+       routerLink="/courses"
+       routerLinkActive="w3-black">
+      📚 Tous les cours
+    </a>
+    
+    <div *ngFor="let langage of langages" class="w3-bar-item">
+      <a class="w3-button w3-hover-black w3-block" 
+         [class.w3-black]="currentLangage === langage"
+         (click)="selectLangage(langage)"
+         style="text-align:left;padding-left:16px;">
+        {{ langage }}
+      </a>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="w3-container w3-padding">
+    <p>Chargement...</p>
+  </div>
+</aside>
+
+<!-- Overlay pour mobile -->
+<div class="w3-overlay w3-hide-large w3-animate-opacity" 
+     (click)="toggleSidebar()" 
+     [class.w3-show]="!isOpen"
+     style="cursor:pointer" 
+     title="Fermer le menu latéral">
+</div>
+

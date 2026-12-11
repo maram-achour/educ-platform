@@ -1,0 +1,27 @@
+
+:host {
+  --header-bg: #0f172a;
+  --primary-purple: #8b5cf6;
+  --primary-pink: #ec4899;
+  --text-light: #f1f5f9;
+  --text-muted: #94a3b8;
+}
+
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f172a;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background:  #052c65;
+  border-radius: 3px;
+  height:10px;
+  transition: background 0.3s ease;
+}
+

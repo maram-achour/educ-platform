@@ -1,0 +1,65 @@
+<div class="register-container">
+  <div class="register-card">
+    <div class="register-header">
+      <h2 class="register-title">Inscription</h2>
+      <p class="register-subtitle">Créez votre compte gratuitement</p>
+    </div>
+
+    <form class="register-form" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="nom" class="form-label">Nom complet</label>
+        <input 
+          id="nom" 
+          name="nom" 
+          type="text" 
+          required
+          class="form-input"
+          placeholder="Votre nom"
+          [(ngModel)]="userData.nom">
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email</label>
+        <input 
+          id="email" 
+          name="email" 
+          type="email" 
+          required
+          class="form-input"
+          placeholder="votre@email.com"
+          [(ngModel)]="userData.email">
+      </div>
+
+      <div class="form-group">
+        <label for="motDePasse" class="form-label">Mot de passe</label>
+        <input 
+          id="motDePasse" 
+          name="motDePasse" 
+          type="password" 
+          required
+          class="form-input"
+          placeholder="Votre mot de passe"
+          [(ngModel)]="userData.motDePasse">
+      </div>
+
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <button 
+        type="submit"
+        class="btn-submit"
+        [disabled]="isLoading">
+        <span *ngIf="isLoading" class="spinner"></span>
+        <span>{{ isLoading ? 'Inscription...' : 'S\'inscrire' }}</span>
+      </button>
+    </form>
+
+    <div class="register-footer">
+      <p class="register-footer-text">
+        Déjà un compte ?
+        <a routerLink="/login" class="register-footer-link">Se connecter</a>
+      </p>
+    </div>
+  </div>
+</div>

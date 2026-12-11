@@ -1,0 +1,117 @@
+services:
+  # ==========================================
+  # SERVICE 1 : BASE DE DONNÉES MONGODB
+  # ==========================================
+  mongodb:
+    # Utiliser l'image officielle MongoDB version 7.0
+    image: mongo:7.0
+    container_name: educ-platform-mongodb
+    restart: unless-stopped
+    
+    # Mapper le port 27017 du conteneur vers votre machine
+    # Format: "port_sur_votre_machine:port_dans_conteneur"
+    ports:
+      - "27017:27017"
+    
+    # Variables d'environnement pour MongoDB
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Définir MONGO_ROOT_PASSWORD dans .env}
+      MONGO_INITDB_DATABASE: edu-platform
+    
+    # Volumes pour persister les données (ne pas perdre les données si on arrête le conteneur)
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    
+    # Réseau pour que les conteneurs puissent communiquer entre eux
+    networks:
+      - educ-network
+    
+    # Vérification de santé : s'assurer que MongoDB est prêt avant de démarrer le backend
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # SERVICE 2 : BACKEND NODE.JS
+  # ==========================================
+  backend:
+    # Construire l'image à partir du Dockerfile dans ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: educ-platform-backend
+    restart: unless-stopped
+    
+    # Mapper le port 5000
+    ports:
+      - "5000:5000"
+    
+    # Variables d'environnement pour le backend
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      # IMPORTANT : "mongodb" est le nom du service ci-dessus
+      # Les conteneurs communiquent entre eux par leurs noms de service
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASSWORD}@mongodb:27017/edu-platform?authSource=admin
+      JWT_SECRET: ${JWT_SECRET:?Définir JWT_SECRET dans .env}
+      # Ajoutez vos autres variables ici si nécessaire
+      TRANSFORMERS_CACHE: ./cache
+      USE_LOCAL_MODEL: true
+    
+    # Attendre que MongoDB soit prêt avant de démarrer le backend
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    
+    networks:
+      - educ-network
+    
+    # Volume pour les logs (optionnel)
+    volumes:
+      - backend_logs:/app/logs
+
+  # ==========================================
+  # SERVICE 3 : FRONTEND ANGULAR
+  # ==========================================
+  frontend:
+    # Construire l'image à partir du Dockerfile dans ./frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: educ-platform-frontend
+    restart: unless-stopped
+    
+    # Mapper le port 80 (HTTP standard)
+    # Vous accéderez à l'application via http://localhost
+    ports:
+      - "80:80"
+    
+    # Attendre que le backend soit prêt
+    depends_on:
+      - backend
+    
+    networks:
+      - educ-network
+
+# ==========================================
+# VOLUMES : Pour persister les données
+# ==========================================
+volumes:
+  # Les données MongoDB seront sauvegardées ici
+  mongodb_data:
+    driver: local
+  mongodb_config:
+    driver: local
+  backend_logs:
+    driver: local
+
+# ==========================================
+# RÉSEAU : Pour la communication entre conteneurs
+# ==========================================
+networks:
+  educ-network:
+    driver: bridge

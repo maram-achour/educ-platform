@@ -1,0 +1,99 @@
+/* Ajouter ces règles à votre fichier styles.css global */
+
+/* S'assurer que le contenu commence après le header fixe */
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* Tous les conteneurs principaux doivent commencer après le header */
+app-root {
+  display: block;
+}
+
+/* Le contenu de la page commence après le header */
+app-root > * {
+  margin-top: 0;
+}
+
+/* Les pages qui n'ont pas de padding-top défini */
+.page-content {
+  padding-top: 73px; /* Hauteur du header */
+}
+
+/* Pour la page d'accueil et autres pages sans classes spécifiques */
+app-home,
+app-about,
+app-contact {
+  display: block;
+  padding-top: 73px;
+}
+
+/* Les pages login et register n'ont pas besoin de padding-top car elles sont en plein écran */
+app-login,
+app-register {
+  display: block;
+  min-height: 100vh;
+}
+
+:host {
+  --primary: #8b5cf6;
+  --primary-purple: #8b5cf6;
+  --primary-pink: #ec4899;
+  --primary-blue: #3b82f6;
+  --bg-dark: #0f172a;
+  --bg-darker: #020617;
+  --text-light: #f1f5f9;
+  --text-muted: #94a3b8;
+}
+
+/* Toggle Button */
+.chatbot-toggle-btn {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, var(--primary-purple), var(--primary-pink));
+  color: white;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.chatbot-toggle-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--primary-pink), var(--primary-blue));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.chatbot-toggle-btn:hover::before {
+  opacity: 1;
+}
+
+.chatbot-toggle-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 12px 32px rgba(139, 92, 246, 0.5);
+}
+
+.chatbot-toggle-btn svg {
+  width: 28px;
+  height: 28px;
+  position: relative;
+  z-index: 1;
+  transition: transform 0.3s ease;
+}
+
+.chatbot-toggle-btn.rotate-45 svg {
+  transform: rotate(45deg);
+}

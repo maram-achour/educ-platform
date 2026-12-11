@@ -1,0 +1,135 @@
+<!-- Sidebar de navigation -->
+<app-course-navigation *ngIf="course" [content]="course.contenu" [courseSlug]="course.slug">
+</app-course-navigation>
+
+<!-- Contenu principal -->
+<div class="course-main">
+  <!-- Erreur -->
+  <div *ngIf="error" class="course-error">
+    <div class="error-container">
+      <h2>❌ Erreur</h2>
+      <p>{{ error }}</p>
+      <button routerLink="/courses" class="btn-back">← Retour aux cours</button>
+    </div>
+  </div>
+
+  <!-- Cours -->
+  <div *ngIf="course" class="course-container">
+    <!-- En-tête du cours -->
+    <div class="course-header">
+      <div class="course-header-content">
+        <div class="course-breadcrumb">
+          <a routerLink="/courses" class="breadcrumb-link">Cours</a>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-current">{{ course.langage }}</span>
+        </div>
+        <h1 class="course-title">{{ course.titre }}</h1>
+        <p class="course-description">{{ course.description }}</p>
+        <div class="course-meta">
+          <span class="course-badge badge-langage">{{ course.langage }}</span>
+          <span class="course-badge badge-niveau">{{ course.niveau }}</span>
+          <span class="course-badge badge-duree" *ngIf="course.duree">⏱️ {{ course.duree }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenu du cours -->
+    <div class="course-content-wrapper">
+      <article class="course-content">
+        <div class="course-html-content" [innerHTML]="formatContent(course.contenu)"></div>
+
+        <!-- Blocs de code -->
+        <div *ngFor="let bloc of course.blocsCode" class="code-block-container">
+          <div class="code-block-header">
+            <span class="code-lang-badge">{{ bloc.langage }}</span>
+            <button class="code-copy-btn" (click)="copyCode(bloc.code)">
+              📋 Copier
+            </button>
+          </div>
+          <pre class="code-block"><code [attr.data-lang]="bloc.langage">{{ bloc.code }}</code></pre>
+          <p *ngIf="bloc.description" class="code-description">{{ bloc.description }}</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- Quiz Section -->
+    <div *ngIf="course.quiz && course.quiz.length > 0" class="quiz-section">
+      <div class="quiz-container">
+        <h2 class="quiz-title">🧠 Quiz : Testez vos connaissances</h2>
+
+        <!-- Start Screen -->
+        <div *ngIf="!quizStarted" class="quiz-start">
+          <p>Prêt à tester ce que vous avez appris ? Ce quiz contient {{ course.quiz.length }} questions.</p>
+          <button (click)="startQuiz()" class="btn-start-quiz">Commencer le Quiz</button>
+        </div>
+
+        <!-- Quiz Content -->
+        <div *ngIf="quizStarted && !showResults" class="quiz-content">
+          <div class="quiz-progress">
+            <span>Question {{ currentQuestionIndex + 1 }} / {{ course.quiz.length }}</span>
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="((currentQuestionIndex + 1) / course.quiz.length) * 100">
+              </div>
+            </div>
+          </div>
+
+          <div class="question-card">
+            <h3>{{ course.quiz[currentQuestionIndex].question }}</h3>
+
+            <div class="options-list">
+              <button *ngFor="let option of course.quiz[currentQuestionIndex].options; let i = index" class="option-btn"
+                [class.selected]="selectedOption === i"
+                [class.correct]="answerSubmitted && i === course.quiz[currentQuestionIndex].correctAnswer"
+                [class.wrong]="answerSubmitted && selectedOption === i && i !== course.quiz[currentQuestionIndex].correctAnswer"
+                [disabled]="answerSubmitted" (click)="selectOption(i)">
+                {{ option }}
+                <span *ngIf="answerSubmitted && i === course.quiz[currentQuestionIndex].correctAnswer"
+                  class="icon">✅</span>
+                <span
+                  *ngIf="answerSubmitted && selectedOption === i && i !== course.quiz[currentQuestionIndex].correctAnswer"
+                  class="icon">❌</span>
+              </button>
+            </div>
+
+            <div *ngIf="answerSubmitted" class="explanation-box">
+              <p><strong>Explication :</strong> {{ course.quiz[currentQuestionIndex].explanation }}</p>
+            </div>
+
+            <div class="quiz-actions">
+              <button *ngIf="!answerSubmitted" (click)="submitAnswer()" class="btn-submit"
+                [disabled]="selectedOption === null">
+                Valider
+              </button>
+              <button *ngIf="answerSubmitted" (click)="nextQuestion()" class="btn-next">
+                {{ currentQuestionIndex === course.quiz.length - 1 ? 'Voir les résultats' : 'Question suivante' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div *ngIf="showResults" class="quiz-results">
+          <div class="score-circle">
+            <span class="score-number">{{ score }}/{{ course.quiz.length }}</span>
+          </div>
+          <h3>
+            <span *ngIf="score === course.quiz.length">🏆 Excellent !</span>
+            <span *ngIf="score >= course.quiz.length / 2 && score < course.quiz.length">👏 Bien joué !</span>
+            <span *ngIf="score < course.quiz.length / 2">💪 Continuez vos efforts !</span>
+          </h3>
+          <p>Vous avez obtenu {{ score }} bonnes réponses sur {{ course.quiz.length }}.</p>
+          <button (click)="restartQuiz()" class="btn-restart">Recommencer le Quiz</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="course-footer">
+      <button routerLink="/courses" class="btn-back-large">
+        ← Retour aux cours
+      </button>
+    </div>
+  </div>
+
+
+</div>

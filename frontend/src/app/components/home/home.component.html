@@ -1,0 +1,144 @@
+<!-- Hero Section -->
+<div class="home-hero">
+  <div class="hero-background">
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+    <div class="gradient-orb orb-3"></div>
+  </div>
+  
+  <div class="home-hero-content">
+    <div class="hero-badge">
+      <span class="badge-icon">✨</span>
+      <span class="badge-text">Plateforme d'apprentissage nouvelle génération</span>
+    </div>
+    
+    <h1 class="hero-title">
+      Apprenez à Coder<br/>
+      <span class="hero-gradient">Avec Plaisir</span>
+    </h1>
+    
+    <p class="hero-subtitle">
+      Des cours interactifs, un assistant IA et une communauté pour vous accompagner 
+      dans votre parcours de développeur
+    </p>
+    
+    <div class="hero-actions">
+      <a routerLink="/courses" class="btn-hero btn-primary">
+        Commencer Gratuitement
+        <span class="btn-arrow">→</span>
+      </a>
+      
+    </div>
+
+    <!-- Stats -->
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-number">10K+</div>
+        <div class="stat-label">Étudiants actifs</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">20+</div>
+        <div class="stat-label">Cours disponibles</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">95%</div>
+        <div class="stat-label">Satisfaction</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">24/7</div>
+        <div class="stat-label">Support EduBot</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Langages Disponibles -->
+<section class="home-languages">
+  <div class="languages-container">
+    <div class="section-header">
+      <h2 class="section-title">Choisissez Votre Langage</h2>
+      <p class="section-subtitle">Des parcours adaptés à tous les niveaux</p>
+    </div>
+    
+    <div *ngIf="isLoading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Chargement...</p>
+    </div>
+
+    <div *ngIf="!isLoading && langages.length > 0" class="languages-grid">
+      <div *ngFor="let langage of langages; let i = index" 
+           class="language-card"
+           [style.animation-delay]="i * 50 + 'ms'"
+           routerLink="/courses" 
+           [queryParams]="{langage: langage}">
+        
+        <div class="card-glow" [attr.data-language]="langage"></div>
+        
+        <div class="language-header">
+          <div class="language-icon-wrapper">
+            <img [src]="getLanguageIcon(langage)" 
+                 [alt]="langage + ' logo'" 
+                 class="language-icon-img">
+          </div>
+          <span class="language-level">{{ getLanguageLevel(langage) }}</span>
+        </div>
+
+        <h3 class="language-name">{{ langage }}</h3>
+        <p class="language-courses">{{ getLanguageCourses(langage) }} cours disponibles</p>
+        
+        <div class="language-footer">
+          <span class="language-cta">Découvrir</span>
+          <span class="language-arrow">→</span>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!isLoading && langages.length === 0" class="empty-state">
+      <div class="empty-icon">📚</div>
+      <p>Aucun langage disponible pour le moment.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="home-features">
+  <div class="features-container">
+    <div class="section-header">
+      <h2 class="section-title">Une Expérience d'Apprentissage Unique</h2>
+      <p class="section-subtitle">Tout ce dont vous avez besoin pour devenir développeur</p>
+    </div>
+    
+    <div class="features-grid">
+      <div class="feature-card" *ngFor="let feature of features; let i = index">
+        <div class="feature-icon-wrapper" [attr.data-color]="feature.color">
+          <span class="feature-icon">{{ feature.icon }}</span>
+        </div>
+        <h3 class="feature-title">{{ feature.title }}</h3>
+        <p class="feature-desc">{{ feature.description }}</p>
+        <div class="feature-check">✓</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Final -->
+<section class="home-cta">
+  <div class="cta-container">
+    <div class="cta-content">
+      <div class="cta-orbs">
+        <div class="cta-orb cta-orb-1"></div>
+        <div class="cta-orb cta-orb-2"></div>
+      </div>
+      
+      <h2 class="cta-title">Prêt à Commencer ?</h2>
+      <p class="cta-subtitle">
+        Rejoignez des milliers de développeurs qui ont transformé leur carrière
+      </p>
+      
+      <a routerLink="/courses" class="btn-cta">
+        Commencer Maintenant
+        <span class="btn-arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>

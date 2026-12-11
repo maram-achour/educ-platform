@@ -1,0 +1,21 @@
+<nav class="course-nav">
+  
+  <div class="course-nav-content">
+    <ul class="course-nav-list">
+      <li *ngFor="let section of sections" 
+          [class.nav-h2]="section.level === 2"
+          [class.nav-h3]="section.level === 3">
+        <a (click)="scrollToSection(section.id); $event.preventDefault()" 
+           class="course-nav-link"
+           [routerLink]="[]"
+           [fragment]="section.id">
+          {{ section.title }}
+        </a>
+      </li>
+    </ul>
+    <div *ngIf="sections.length === 0" class="course-nav-empty">
+      <p>Aucune section disponible</p>
+    </div>
+  </div>
+</nav>
+
